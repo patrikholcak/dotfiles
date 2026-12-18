@@ -89,6 +89,8 @@ defaults write com.apple.messageshelper.MessageController SOInputLineSettings -d
 # Disable language switcher at cursor
 defaults write kCFPreferencesAnyApplication TSMLanguageIndicatorEnabled 0
 
+# Disable
+defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool false
 
 # Set language and text formats
 defaults write NSGlobalDomain AppleLanguages -array "en-GB"

@@ -14,44 +14,22 @@ check_docker() {
 }
 
 git_prompt() {
-  git rev-parse --is-inside-work-tree &>/dev/null || return
+  local git_status line branch ahead dirty
+  git_status=$($git status --porcelain=v2 --branch 2>/dev/null) || return
 
-  git diff --quiet --ignore-submodules HEAD &>/dev/null
-  if [[ $? -eq 0 ]]
-  then
-    echo "$(git_prompt_branch)%{$reset_color%}$(need_push)"
-  else
-    echo "$(git_prompt_branch)%{$reset_color%}$(need_push)"
-  fi
-}
+  for line in ${(f)git_status}; do
+    case $line in
+      '# branch.head '*) branch=${line#\# branch.head } ;;
+      '# branch.ab +'*) ahead=${${line#\# branch.ab +}%% *} ;;
+      '#'*) ;;
+      *) dirty='*'; break ;;
+    esac
+  done
 
-git_prompt_branch() {
- ref=$($git symbolic-ref HEAD 2>/dev/null) || return
- echo "%{$fg[cyan]%}@${ref#refs/heads/}%{$reset_color%}"
-}
+  [[ $branch == '(detached)' ]] && return
+  [[ $ahead == 0 ]] && ahead=''
 
-unpushed() {
-  $git status --porcelain 2> /dev/null
-}
-
-ahead() {
-  $git rev-list @{u}.. --count 2> /dev/null
-}
-
-need_push() {
-  dirty=$(unpushed)
-  ah=$(ahead)
-  st=""
-
-  if [[ $ah != "0" && $ah != "" ]]; then
-    st="[$ah]"
-  fi
-
-  if [[ $dirty != "" ]]; then
-    st="$st*"
-  fi
-
-  echo "%{$fg[cyan]%}%{$st%}%{$reset_color%}"
+  echo "%{$fg[cyan]%}@$branch${ahead:+[$ahead]}$dirty%{$reset_color%}"
 }
 
 directory_name() {
